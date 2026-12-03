@@ -5,7 +5,7 @@ import { Onboarding } from './components/Onboarding'
 import { SignIn } from './components/SignIn'
 
 function Screens() {
-  const { session, loading, error, unit, signOut } = useAuth()
+  const { session, loading, error, unit, profile, signOut } = useAuth()
 
   if (loading) return <main className="card narrow">Loading…</main>
   if (!session) return <SignIn />
@@ -19,7 +19,8 @@ function Screens() {
       </main>
     )
   }
-  return unit ? <Home /> : <Onboarding />
+  // Admins have full access and don't need to belong to a unit.
+  return unit || profile?.role === 'admin' ? <Home /> : <Onboarding />
 }
 
 export default function App() {

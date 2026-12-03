@@ -7,7 +7,6 @@ import { supabase } from '../lib/supabase'
 export function Onboarding() {
   const { pendingRequestId, refresh, signOut, profile } = useAuth()
   const [code, setCode] = useState('')
-  const [stakeName, setStakeName] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -83,25 +82,6 @@ export function Onboarding() {
           </label>
           <button type="submit" disabled={busy}>
             Request to join
-          </button>
-        </form>
-
-        <hr />
-
-        <h2>Starting from scratch?</h2>
-        <p>Create a new stake. You'll become its admin and can add wards and groups.</p>
-        <form
-          onSubmit={(e: FormEvent) => {
-            e.preventDefault()
-            void run(() => supabase.rpc('create_stake', { _name: stakeName }))
-          }}
-        >
-          <label>
-            Stake name
-            <input value={stakeName} onChange={(e) => setStakeName(e.target.value)} required />
-          </label>
-          <button type="submit" className="secondary" disabled={busy}>
-            Create stake
           </button>
         </form>
         {error && <p className="error">{error}</p>}

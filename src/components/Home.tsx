@@ -23,7 +23,7 @@ export function Home() {
     void reloadUnits()
   }, [reloadUnits])
 
-  if (!profile || !unit || !session) return null
+  if (!profile || !session) return null
 
   return (
     <>
@@ -39,13 +39,17 @@ export function Home() {
       <main className="stack">
         <section className="card">
           <h2>
-            {unit.kind[0].toUpperCase() + unit.kind.slice(1)}: {unit.name}
+            {unit
+              ? `${unit.kind[0].toUpperCase() + unit.kind.slice(1)}: ${unit.name}`
+              : 'Administrator'}
           </h2>
-          <p className="muted">Calendars are coming soon.</p>
+          <p className="muted">
+            {unit ? 'Calendars are coming soon.' : 'You have access to every stake, ward, and group.'}
+          </p>
         </section>
         {error && <p className="error">{error}</p>}
         {roleAtLeast(profile.role, 'leader') && <JoinRequests myId={session.user.id} units={units} />}
-        <Units units={units} role={profile.role} myUnit={unit} onChanged={reloadUnits} />
+        <Units units={units} role={profile.role} onChanged={reloadUnits} />
       </main>
     </>
   )

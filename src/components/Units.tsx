@@ -6,13 +6,13 @@ import { roleAtLeast, type Role, type Unit } from '../lib/types'
 interface Props {
   units: Unit[]
   role: Role
-  myUnit: Unit
   onChanged: () => Promise<void>
 }
 
 /** The stake > ward > group tree the caller can see. Admins can add wards and groups. */
-export function Units({ units, role, myUnit, onChanged }: Props) {
-  const [wardName, setWardName] = useState('')
+export function Units({ units, role, onChanged }: Props) {
+  const [stakeName, setStakeName] = useState('')
+  const [wardNames, setWardNames] = useState<Record<string, string>>({})
   const [groupNames, setGroupNames] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -56,7 +56,7 @@ export function Units({ units, role, myUnit, onChanged }: Props) {
                     </li>
                   ))}
                 </ul>
-                {isAdmin && (myUnit.kind === 'stake' || myUnit.id === ward.id) && (
+                {isAdmin && (
                   <form
                     className="inline"
                     onSubmit={(e: FormEvent) => {
@@ -81,17 +81,23 @@ export function Units({ units, role, myUnit, onChanged }: Props) {
               </li>
             ))}
           </ul>
-          {isAdmin && myUnit.kind === 'stake' && myUnit.id === stake.id && (
+          {isAdmin && (
             <form
               className="inline"
               onSubmit={(e: FormEvent) => {
                 e.preventDefault()
-                const name = wardName.trim()
+                const name = (wardNames[stake.id] ?? '').trim()
                 if (!name) return
-                void add(() => supabase.from('wards').insert({ stake_id: stake.id, name })).then(() => setWardName(''))
+                void add(() => supabase.from('wards').insert({ stake_id: stake.id, name })).then(() =>
+                  setWardNames((w) => ({ ...w, [stake.id]: '' })),
+                )
               }}
             >
-              <input placeholder="New ward name" value={wardName} onChange={(e) => setWardName(e.target.value)} />
+              <input
+                placeholder="New ward name"
+                value={wardNames[stake.id] ?? ''}
+                onChange={(e) => setWardNames((w) => ({ ...w, [stake.id]: e.target.value }))}
+              />
               <button type="submit" className="secondary" disabled={busy}>
                 Add ward
               </button>
@@ -99,7 +105,23 @@ export function Units({ units, role, myUnit, onChanged }: Props) {
           )}
         </div>
       ))}
-      {stakes.length === 0 && <p className="muted">Your unit's details will appear here.</p>}
+      {stakes.length === 0 && <p className="muted">No stakes yet.</p>}
+      {isAdmin && (
+        <form
+          className="inline"
+          onSubmit={(e: FormEvent) => {
+            e.preventDefault()
+            const name = stakeName.trim()
+            if (!name) return
+            void add(() => supabase.rpc('create_stake', { _name: name })).then(() => setStakeName(''))
+          }}
+        >
+          <input placeholder="New stake name" value={stakeName} onChange={(e) => setStakeName(e.target.value)} />
+          <button type="submit" className="secondary" disabled={busy}>
+            Add stake
+          </button>
+        </form>
+      )}
     </section>
   )
 }
