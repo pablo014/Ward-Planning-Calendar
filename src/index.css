@@ -31,3 +31,5 @@ button.link { background: none; color: #3b5bdb; padding: 0; text-decoration: und
 .notice { color: #05603a; }
 .badge { background: #e7e9f0; border-radius: 99px; padding: 1px 8px; font-size: 0.8rem; }
 code { background: #f0f1f5; border-radius: 4px; padding: 1px 6px; font-size: 0.85rem; }
+.picker button.pick { width: 100%; display: flex; justify-content: space-between; gap: 12px; text-align: left; flex-wrap: wrap; }
+.picker li { display: block; }
