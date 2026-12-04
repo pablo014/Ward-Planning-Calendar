@@ -3,6 +3,7 @@ import { useAuth } from '../auth/useAuth'
 import { errorMessage, loadAllUnits } from '../lib/data'
 import { roleAtLeast, type Unit } from '../lib/types'
 import { JoinRequests } from './JoinRequests'
+import { Members } from './Members'
 import { Units } from './Units'
 
 /** Signed in and belonging to a unit. */
@@ -49,6 +50,7 @@ export function Home() {
         </section>
         {error && <p className="error">{error}</p>}
         {roleAtLeast(profile.role, 'leader') && <JoinRequests myId={session.user.id} units={units} />}
+        {profile.role === 'admin' && <Members myId={session.user.id} units={units} />}
         <Units units={units} role={profile.role} onChanged={reloadUnits} />
       </main>
     </>
