@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../auth/useAuth'
 import { errorMessage, loadAllUnits } from '../lib/data'
 import { roleAtLeast, type Unit } from '../lib/types'
+import { Calendar } from './Calendar'
 import { JoinRequests } from './JoinRequests'
 import { Members } from './Members'
 import { Units } from './Units'
@@ -44,11 +45,10 @@ export function Home() {
               ? `${unit.kind[0].toUpperCase() + unit.kind.slice(1)}: ${unit.name}`
               : 'Administrator'}
           </h2>
-          <p className="muted">
-            {unit ? 'Calendars are coming soon.' : 'You have access to every stake, ward, and group.'}
-          </p>
+          {!unit && <p className="muted">You have access to every stake, ward, and group.</p>}
         </section>
         {error && <p className="error">{error}</p>}
+        <Calendar units={units} role={profile.role} myUnit={unit} />
         {roleAtLeast(profile.role, 'leader') && <JoinRequests myId={session.user.id} units={units} />}
         {profile.role === 'admin' && <Members myId={session.user.id} units={units} />}
         <Units units={units} role={profile.role} onChanged={reloadUnits} />

@@ -34,3 +34,24 @@ code { background: #f0f1f5; border-radius: 4px; padding: 1px 6px; font-size: 0.8
 .picker button.pick { width: 100%; display: flex; justify-content: space-between; gap: 12px; text-align: left; flex-wrap: wrap; }
 .picker li { display: block; }
 select { font: inherit; padding: 6px 8px; border: 1px solid #c7cad4; border-radius: 6px; background: #fff; }
+textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px 10px; border: 1px solid #c7cad4; border-radius: 6px; font: inherit; }
+.cal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.cal-head h2, .cal-head h3 { margin: 0; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.cal-weekday { text-align: center; font-size: 0.8rem; color: #6b7080; padding: 4px 0; }
+button.cal-day { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-height: 76px; padding: 4px; background: #fff; color: inherit; border: 1px solid #e2e4ea; border-radius: 6px; text-align: left; overflow: hidden; }
+button.cal-day.other { background: #f7f8fa; color: #9aa0b0; }
+button.cal-day.today .cal-num { background: #3b5bdb; color: #fff; border-radius: 99px; }
+button.cal-day.selected { outline: 2px solid #3b5bdb; }
+.cal-num { font-size: 0.8rem; width: 1.5em; height: 1.5em; line-height: 1.5em; text-align: center; }
+.chip { font-size: 0.72rem; padding: 0 6px; border-radius: 4px; background: #e7e9f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-block; max-width: 100%; box-sizing: border-box; }
+.chip.stake { background: #dbe4ff; }
+.chip.ward { background: #d3f9d8; }
+.chip.group { background: #fff3bf; }
+.more { font-size: 0.7rem; color: #6b7080; }
+.agenda { margin-top: 20px; }
+.desc { margin: 4px 0 0; white-space: pre-wrap; }
+.event-form { display: grid; gap: 0; }
+.check { display: flex; align-items: center; gap: 8px; }
+.check input { width: auto; margin: 0; }
+@media (max-width: 520px) { button.cal-day { min-height: 56px; } .chip { display: none; } }
