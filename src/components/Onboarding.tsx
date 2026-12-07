@@ -3,6 +3,7 @@ import { useAuth } from '../auth/useAuth'
 import { errorMessage } from '../lib/data'
 import { supabase } from '../lib/supabase'
 import type { ScopeKind } from '../lib/types'
+import { Header } from '../layout/Header'
 
 interface JoinTarget {
   kind: ScopeKind
@@ -13,7 +14,7 @@ interface JoinTarget {
 
 /** Shown to people who don't belong to a stake, ward, or group yet. */
 export function Onboarding() {
-  const { pendingRequestId, refresh, signOut, profile } = useAuth()
+  const { pendingRequestId, refresh } = useAuth()
   const [code, setCode] = useState('')
   const [targets, setTargets] = useState<JoinTarget[] | null>(null)
   const [target, setTarget] = useState<JoinTarget | null>(null)
@@ -49,22 +50,10 @@ export function Onboarding() {
     }
   }
 
-  const header = (
-    <header className="topbar">
-      <strong>Ward Planning Calendar</strong>
-      <span>
-        {profile?.display_name}{' '}
-        <button type="button" className="link" onClick={signOut}>
-          Sign out
-        </button>
-      </span>
-    </header>
-  )
-
   if (pendingRequestId) {
     return (
       <>
-        {header}
+        <Header />
         <main className="card narrow">
           <h2>Request sent</h2>
           <p>A leader or admin needs to approve your request. You'll get access once they do.</p>
@@ -91,7 +80,7 @@ export function Onboarding() {
 
   return (
     <>
-      {header}
+      <Header />
       <main className="card narrow">
         {target ? (
           <>
