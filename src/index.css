@@ -84,3 +84,5 @@ button.cal-day.selected { outline: 2px solid #3b5bdb; }
 @media (prefers-reduced-motion: reduce) {
   .dial-item, .dial-backdrop { transition: none; }
 }
+.upcoming-day { margin-bottom: 20px; }
+.upcoming-day h3 { font-size: 1rem; margin: 0 0 8px; padding-bottom: 4px; border-bottom: 1px solid #e2e4ea; }

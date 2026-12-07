@@ -7,6 +7,7 @@ import { Members } from '../components/Members'
 import { Tank } from '../components/Tank'
 import { Templates } from '../components/Templates'
 import { Units } from '../components/Units'
+import { Upcoming } from '../components/Upcoming'
 import { useAppData } from '../layout/appData'
 import { roleAtLeast, type Role } from '../lib/types'
 
@@ -30,6 +31,11 @@ export function CalendarPage() {
       onTemplatesChanged={reloadTemplates}
     />
   )
+}
+
+export function UpcomingPage() {
+  const { units } = useAppData()
+  return <Upcoming units={units} />
 }
 
 export function TankPage() {

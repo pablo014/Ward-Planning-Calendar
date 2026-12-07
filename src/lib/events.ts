@@ -31,6 +31,12 @@ export function calendarOf(e: CalendarEvent): { kind: ScopeKind; id: string } | 
   return scopeOf(e)
 }
 
+export function addDays(d: Date, n: number): Date {
+  const r = new Date(d)
+  r.setDate(r.getDate() + n)
+  return r
+}
+
 /** Local-time YYYY-MM-DD, used to bucket events by day and to fill date inputs. */
 export function dayKey(d: Date): string {
   const mm = String(d.getMonth() + 1).padStart(2, '0')

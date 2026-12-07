@@ -10,6 +10,7 @@ export interface NavItem {
 export function navItems(role: Role): NavItem[] {
   const items: NavItem[] = [
     { to: '/', label: 'Calendar', icon: '📅' },
+    { to: '/upcoming', label: 'Upcoming', icon: '📆' },
     { to: '/tank', label: 'Event tank', icon: '💡' },
   ]
   if (roleAtLeast(role, 'leader')) {

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { errorMessage } from '../lib/data'
 import {
+  addDays,
   calendarOf,
   dayKey,
   editableUnits,
-  formatTime,
   timeKey,
   loadEvents,
   type CalendarEvent,
@@ -12,7 +12,7 @@ import {
 import { supabase } from '../lib/supabase'
 import type { Template } from '../lib/templates'
 import type { Role, Unit } from '../lib/types'
-import { BringList } from './BringList'
+import { EventDetails } from './EventDetails'
 import { EventForm } from './EventForm'
 import { TemplateForm, type TemplateDraft } from './TemplateForm'
 
@@ -25,12 +25,6 @@ interface Props {
 }
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-
-function addDays(d: Date, n: number): Date {
-  const r = new Date(d)
-  r.setDate(r.getDate() + n)
-  return r
-}
 
 export function Calendar({ units, role, myUnit, templates, onTemplatesChanged }: Props) {
   const [month, setMonth] = useState(() => {
@@ -204,17 +198,7 @@ export function Calendar({ units, role, myUnit, templates, onTemplatesChanged }:
           <ul className="list">
             {dayEvents.map((e) => (
               <li key={e.id}>
-                <span>
-                  <span className={`chip ${calendarOf(e)?.kind ?? ''}`}>{calendarName(e) || 'Calendar'}</span>{' '}
-                  <strong>{e.title}</strong>
-                  <br />
-                  <span className="muted">
-                    {e.all_day ? 'All day' : formatTime(e.starts_at) + (e.ends_at ? ` – ${formatTime(e.ends_at)}` : '')}
-                    {e.location && ` · ${e.location}`}
-                  </span>
-                  {e.description && <p className="desc">{e.description}</p>}
-                  <BringList text={e.bring_list} />
-                </span>
+                <EventDetails event={e} calendarName={calendarName(e)} />
                 {canEdit(e) && (
                   <span className="row">
                     <button type="button" className="secondary" onClick={() => setForm({ event: e })}>
