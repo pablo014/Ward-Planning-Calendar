@@ -70,6 +70,8 @@ button.cal-day.selected { outline: 2px solid #3b5bdb; }
 .dial-backdrop { position: fixed; inset: 0; background: rgba(20, 24, 40, 0.35); border-radius: 0; padding: 0; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; }
 .dial.open .dial-backdrop { opacity: 1; visibility: visible; }
 .dial-items { position: absolute; right: 0; bottom: 68px; display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 10px; }
+/* Closed: collapse the box so its empty space can't swallow taps meant for the page. */
+.dial:not(.open) .dial-items { height: 0; }
 .dial-item { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; opacity: 0; visibility: hidden; transform: translateY(12px) scale(0.9); transition: opacity 0.18s, transform 0.18s, visibility 0.18s; }
 .dial.open .dial-item { opacity: 1; visibility: visible; transform: none; }
 .dial-label { background: #fff; padding: 4px 10px; border-radius: 6px; font-size: 0.9rem; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); white-space: nowrap; }
