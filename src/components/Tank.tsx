@@ -3,20 +3,24 @@ import { errorMessage, scopeOf } from '../lib/data'
 import { dayKey, editableUnits, viewableUnits } from '../lib/events'
 import { supabase } from '../lib/supabase'
 import { loadTank, type TankItem } from '../lib/tank'
+import type { Template } from '../lib/templates'
 import type { Role, Unit } from '../lib/types'
+import { BringList } from './BringList'
+import { TemplatePicker } from './TemplatePicker'
 
 interface Props {
   myId: string
   units: Unit[]
   role: Role
   myUnit: Unit | null
+  templates: Template[]
   /** Called after an idea is scheduled so the calendar can reload. */
   onScheduled: () => void
 }
 
 type Mode = { type: 'add' } | { type: 'edit'; item: TankItem } | { type: 'schedule'; item: TankItem }
 
-export function Tank({ myId, units, role, myUnit, onScheduled }: Props) {
+export function Tank({ myId, units, role, myUnit, templates, onScheduled }: Props) {
   const [items, setItems] = useState<TankItem[] | null>(null)
   const [mode, setMode] = useState<Mode | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -74,6 +78,8 @@ export function Tank({ myId, units, role, myUnit, onScheduled }: Props) {
         <IdeaForm
           key={mode.type === 'edit' ? mode.item.id : 'new'}
           units={viewable}
+          allUnits={units}
+          templates={templates}
           item={mode.type === 'edit' ? mode.item : null}
           onCancel={() => setMode(null)}
           onSaved={async () => {
@@ -97,6 +103,7 @@ export function Tank({ myId, units, role, myUnit, onScheduled }: Props) {
                   <strong>{i.title}</strong>
                   {i.location && <span className="muted"> · {i.location}</span>}
                   {i.description && <p className="desc">{i.description}</p>}
+                  <BringList text={i.bring_list} />
                   {scheduling && (
                     <ScheduleForm
                       item={i}
@@ -139,11 +146,15 @@ export function Tank({ myId, units, role, myUnit, onScheduled }: Props) {
 
 function IdeaForm({
   units,
+  allUnits,
+  templates,
   item,
   onSaved,
   onCancel,
 }: {
   units: Unit[]
+  allUnits: Unit[]
+  templates: Template[]
   item: TankItem | null
   onSaved: () => Promise<void>
   onCancel: () => void
@@ -152,6 +163,7 @@ function IdeaForm({
   const [title, setTitle] = useState(item?.title ?? '')
   const [location, setLocation] = useState(item?.location ?? '')
   const [description, setDescription] = useState(item?.description ?? '')
+  const [bringList, setBringList] = useState(item?.bring_list ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -160,7 +172,12 @@ function IdeaForm({
     setBusy(true)
     setError(null)
     try {
-      const fields = { title: title.trim(), location: location.trim(), description: description.trim() }
+      const fields = {
+        title: title.trim(),
+        location: location.trim(),
+        description: description.trim(),
+        bring_list: bringList.trim(),
+      }
       if (item) {
         const { error } = await supabase.from('tank_items').update(fields).eq('id', item.id)
         if (error) throw error
@@ -185,6 +202,18 @@ function IdeaForm({
   return (
     <form onSubmit={onSubmit} className="event-form">
       <h3>{item ? 'Edit idea' : 'New idea'}</h3>
+      {!item && (
+        <TemplatePicker
+          templates={templates}
+          allUnits={allUnits}
+          onPick={(t) => {
+            if (t.title) setTitle(t.title)
+            setLocation(t.location)
+            setDescription(t.description)
+            setBringList(t.bring_list)
+          }}
+        />
+      )}
       <label>
         Tank
         <select value={tankId} onChange={(e) => setTankId(e.target.value)} disabled={!!item}>
@@ -207,6 +236,10 @@ function IdeaForm({
       <label>
         Details (optional)
         <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
+      </label>
+      <label>
+        What to bring (optional, one item per line)
+        <textarea value={bringList} onChange={(e) => setBringList(e.target.value)} rows={3} />
       </label>
       {error && <p className="error">{error}</p>}
       <div className="row">

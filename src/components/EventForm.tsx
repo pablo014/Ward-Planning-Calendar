@@ -2,11 +2,15 @@ import { useState, type FormEvent } from 'react'
 import { dayKey, timeKey, type CalendarEvent } from '../lib/events'
 import { errorMessage } from '../lib/data'
 import { supabase } from '../lib/supabase'
+import { hhmm, type Template } from '../lib/templates'
 import type { Unit } from '../lib/types'
+import { TemplatePicker } from './TemplatePicker'
 
 interface Props {
   /** Calendars the person may add events to. */
   units: Unit[]
+  allUnits: Unit[]
+  templates: Template[]
   /** Event being edited, or null to create one. */
   event: CalendarEvent | null
   defaultDate: string
@@ -14,7 +18,7 @@ interface Props {
   onCancel: () => void
 }
 
-export function EventForm({ units, event, defaultDate, onSaved, onCancel }: Props) {
+export function EventForm({ units, allUnits, templates, event, defaultDate, onSaved, onCancel }: Props) {
   const start = event ? new Date(event.starts_at) : null
   const end = event?.ends_at ? new Date(event.ends_at) : null
 
@@ -28,8 +32,19 @@ export function EventForm({ units, event, defaultDate, onSaved, onCancel }: Prop
   const [endTime, setEndTime] = useState(end ? timeKey(end) : '')
   const [location, setLocation] = useState(event?.location ?? '')
   const [description, setDescription] = useState(event?.description ?? '')
+  const [bringList, setBringList] = useState(event?.bring_list ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  function applyTemplate(t: Template) {
+    if (t.title) setTitle(t.title)
+    setLocation(t.location)
+    setDescription(t.description)
+    setBringList(t.bring_list)
+    setAllDay(t.all_day)
+    if (t.start_time) setStartTime(hhmm(t.start_time))
+    setEndTime(hhmm(t.end_time))
+  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -46,6 +61,7 @@ export function EventForm({ units, event, defaultDate, onSaved, onCancel }: Prop
       title: title.trim(),
       description: description.trim(),
       location: location.trim(),
+      bring_list: bringList.trim(),
       starts_at: startsAt.toISOString(),
       ends_at: endsAt ? endsAt.toISOString() : null,
       all_day: allDay,
@@ -77,6 +93,7 @@ export function EventForm({ units, event, defaultDate, onSaved, onCancel }: Prop
   return (
     <form onSubmit={onSubmit} className="event-form">
       <h3>{event ? 'Edit event' : 'New event'}</h3>
+      {!event && <TemplatePicker templates={templates} allUnits={allUnits} onPick={applyTemplate} />}
       <label>
         Calendar
         <select value={calendarId} onChange={(e) => setCalendarId(e.target.value)} disabled={!!event}>
@@ -118,6 +135,10 @@ export function EventForm({ units, event, defaultDate, onSaved, onCancel }: Prop
       <label>
         Description
         <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
+      </label>
+      <label>
+        What to bring (one item per line)
+        <textarea value={bringList} onChange={(e) => setBringList(e.target.value)} rows={3} />
       </label>
       {error && <p className="error">{error}</p>}
       <div className="row">

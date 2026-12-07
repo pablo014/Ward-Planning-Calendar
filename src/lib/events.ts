@@ -10,6 +10,7 @@ export interface CalendarEvent {
   title: string
   description: string
   location: string
+  bring_list: string
   starts_at: string
   ends_at: string | null
   all_day: boolean
@@ -18,7 +19,7 @@ export interface CalendarEvent {
 export async function loadEvents(from: Date, to: Date): Promise<CalendarEvent[]> {
   const { data, error } = await supabase
     .from('events')
-    .select('id, stake_id, ward_id, group_id, title, description, location, starts_at, ends_at, all_day')
+    .select('id, stake_id, ward_id, group_id, title, description, location, bring_list, starts_at, ends_at, all_day')
     .gte('starts_at', from.toISOString())
     .lt('starts_at', to.toISOString())
     .order('starts_at')

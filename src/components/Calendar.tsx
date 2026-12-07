@@ -5,17 +5,23 @@ import {
   dayKey,
   editableUnits,
   formatTime,
+  timeKey,
   loadEvents,
   type CalendarEvent,
 } from '../lib/events'
 import { supabase } from '../lib/supabase'
+import type { Template } from '../lib/templates'
 import type { Role, Unit } from '../lib/types'
+import { BringList } from './BringList'
 import { EventForm } from './EventForm'
+import { TemplateForm, type TemplateDraft } from './TemplateForm'
 
 interface Props {
   units: Unit[]
   role: Role
   myUnit: Unit | null
+  templates: Template[]
+  onTemplatesChanged: () => Promise<void>
   /** Bumped by the parent when events change elsewhere (e.g. scheduled from the tank). */
   refreshKey: number
 }
@@ -28,7 +34,7 @@ function addDays(d: Date, n: number): Date {
   return r
 }
 
-export function Calendar({ units, role, myUnit, refreshKey }: Props) {
+export function Calendar({ units, role, myUnit, templates, onTemplatesChanged, refreshKey }: Props) {
   const [month, setMonth] = useState(() => {
     const now = new Date()
     return new Date(now.getFullYear(), now.getMonth(), 1)
@@ -37,6 +43,7 @@ export function Calendar({ units, role, myUnit, refreshKey }: Props) {
   const [events, setEvents] = useState<CalendarEvent[]>([])
   const [error, setError] = useState<string | null>(null)
   const [form, setForm] = useState<{ event: CalendarEvent | null } | null>(null)
+  const [templateDraft, setTemplateDraft] = useState<TemplateDraft | null>(null)
 
   // Always show six full weeks, starting on Sunday.
   const gridStart = useMemo(() => addDays(month, -month.getDay()), [month])
@@ -76,6 +83,20 @@ export function Calendar({ units, role, myUnit, refreshKey }: Props) {
   const canEdit = (e: CalendarEvent) => {
     const c = calendarOf(e)
     return !!c && editableIds.has(c.id)
+  }
+
+  function saveAsTemplate(e: CalendarEvent) {
+    const c = calendarOf(e)
+    setTemplateDraft({
+      calendarId: c?.id,
+      title: e.title,
+      description: e.description,
+      location: e.location,
+      bring_list: e.bring_list,
+      all_day: e.all_day,
+      start_time: e.all_day ? null : timeKey(new Date(e.starts_at)),
+      end_time: e.ends_at ? timeKey(new Date(e.ends_at)) : null,
+    })
   }
 
   async function remove(e: CalendarEvent) {
@@ -147,17 +168,30 @@ export function Calendar({ units, role, myUnit, refreshKey }: Props) {
       <div className="agenda">
         <div className="cal-head">
           <h3>{new Date(`${selected}T00:00`).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</h3>
-          {editable.length > 0 && !form && (
+          {editable.length > 0 && !form && !templateDraft && (
             <button type="button" onClick={() => setForm({ event: null })}>
               Add event
             </button>
           )}
         </div>
 
-        {form ? (
+        {templateDraft ? (
+          <TemplateForm
+            units={editable}
+            template={null}
+            draft={templateDraft}
+            onCancel={() => setTemplateDraft(null)}
+            onSaved={async () => {
+              setTemplateDraft(null)
+              await onTemplatesChanged()
+            }}
+          />
+        ) : form ? (
           <EventForm
             key={form.event?.id ?? 'new'}
             units={editable}
+            allUnits={units}
+            templates={templates}
             event={form.event}
             defaultDate={selected}
             onCancel={() => setForm(null)}
@@ -181,11 +215,15 @@ export function Calendar({ units, role, myUnit, refreshKey }: Props) {
                     {e.location && ` · ${e.location}`}
                   </span>
                   {e.description && <p className="desc">{e.description}</p>}
+                  <BringList text={e.bring_list} />
                 </span>
                 {canEdit(e) && (
                   <span className="row">
                     <button type="button" className="secondary" onClick={() => setForm({ event: e })}>
                       Edit
+                    </button>
+                    <button type="button" className="secondary" onClick={() => saveAsTemplate(e)}>
+                      Save as template
                     </button>
                     <button type="button" className="secondary" onClick={() => void remove(e)}>
                       Delete
