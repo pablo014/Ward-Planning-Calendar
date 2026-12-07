@@ -58,3 +58,29 @@ button.cal-day.selected { outline: 2px solid #3b5bdb; }
 .schedule { margin-top: 8px; padding: 12px; background: #f7f8fa; border-radius: 8px; }
 .bring { margin-top: 6px; font-size: 0.9rem; }
 .bring ul { margin: 2px 0 0; padding-left: 20px; }
+
+/* Navigation */
+.small { font-size: 0.8rem; }
+.topnav { display: none; gap: 4px; margin-bottom: 16px; flex-wrap: wrap; }
+.topnav a { padding: 6px 12px; border-radius: 6px; color: #1f2430; text-decoration: none; background: #e7e9f0; }
+.topnav a.active { background: #3b5bdb; color: #fff; }
+.page { padding-bottom: 96px; }
+.dial { position: fixed; right: 16px; bottom: 16px; z-index: 20; }
+.dial-fab { width: 56px; height: 56px; border-radius: 50%; font-size: 1.4rem; padding: 0; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); position: relative; z-index: 2; }
+.dial-backdrop { position: fixed; inset: 0; background: rgba(20, 24, 40, 0.35); border-radius: 0; padding: 0; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; }
+.dial.open .dial-backdrop { opacity: 1; visibility: visible; }
+.dial-items { position: absolute; right: 0; bottom: 68px; display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 10px; }
+.dial-item { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; opacity: 0; visibility: hidden; transform: translateY(12px) scale(0.9); transition: opacity 0.18s, transform 0.18s, visibility 0.18s; }
+.dial.open .dial-item { opacity: 1; visibility: visible; transform: none; }
+.dial-label { background: #fff; padding: 4px 10px; border-radius: 6px; font-size: 0.9rem; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); white-space: nowrap; }
+.dial-icon { width: 44px; height: 44px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 1.2rem; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
+.dial-item.active .dial-icon { background: #3b5bdb; }
+.dial-item.active .dial-label { font-weight: 600; }
+@media (min-width: 700px) {
+  .topnav { display: flex; }
+  .dial { display: none; }
+  .page { padding-bottom: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dial-item, .dial-backdrop { transition: none; }
+}

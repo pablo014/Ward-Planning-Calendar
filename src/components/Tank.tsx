@@ -14,13 +14,11 @@ interface Props {
   role: Role
   myUnit: Unit | null
   templates: Template[]
-  /** Called after an idea is scheduled so the calendar can reload. */
-  onScheduled: () => void
 }
 
 type Mode = { type: 'add' } | { type: 'edit'; item: TankItem } | { type: 'schedule'; item: TankItem }
 
-export function Tank({ myId, units, role, myUnit, templates, onScheduled }: Props) {
+export function Tank({ myId, units, role, myUnit, templates }: Props) {
   const [items, setItems] = useState<TankItem[] | null>(null)
   const [mode, setMode] = useState<Mode | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -111,7 +109,6 @@ export function Tank({ myId, units, role, myUnit, templates, onScheduled }: Prop
                       onDone={async () => {
                         setMode(null)
                         await reload()
-                        onScheduled()
                       }}
                     />
                   )}

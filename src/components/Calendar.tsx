@@ -22,8 +22,6 @@ interface Props {
   myUnit: Unit | null
   templates: Template[]
   onTemplatesChanged: () => Promise<void>
-  /** Bumped by the parent when events change elsewhere (e.g. scheduled from the tank). */
-  refreshKey: number
 }
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -34,7 +32,7 @@ function addDays(d: Date, n: number): Date {
   return r
 }
 
-export function Calendar({ units, role, myUnit, templates, onTemplatesChanged, refreshKey }: Props) {
+export function Calendar({ units, role, myUnit, templates, onTemplatesChanged }: Props) {
   const [month, setMonth] = useState(() => {
     const now = new Date()
     return new Date(now.getFullYear(), now.getMonth(), 1)
@@ -60,7 +58,7 @@ export function Calendar({ units, role, myUnit, templates, onTemplatesChanged, r
 
   useEffect(() => {
     void reload()
-  }, [reload, refreshKey])
+  }, [reload])
 
   const editable = useMemo(() => editableUnits(units, role, myUnit), [units, role, myUnit])
   const editableIds = useMemo(() => new Set(editable.map((u) => u.id)), [editable])
