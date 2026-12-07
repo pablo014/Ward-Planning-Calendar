@@ -59,3 +59,18 @@ export function editableUnits(units: Unit[], role: string, myUnit: Unit | null):
     return false
   })
 }
+
+/** Units whose calendar and tank the person can see: their own unit and above, plus anything they can edit. */
+export function viewableUnits(units: Unit[], role: string, myUnit: Unit | null): Unit[] {
+  if (role === 'admin') return units
+  if (!myUnit) return []
+  const byId = new Map(units.map((u) => [u.id, u]))
+  const ids = new Set<string>()
+  let cur: Unit | undefined = myUnit
+  while (cur) {
+    ids.add(cur.id)
+    cur = cur.parentId ? byId.get(cur.parentId) : undefined
+  }
+  for (const u of editableUnits(units, role, myUnit)) ids.add(u.id)
+  return units.filter((u) => ids.has(u.id))
+}

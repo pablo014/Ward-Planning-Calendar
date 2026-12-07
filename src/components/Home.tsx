@@ -5,6 +5,7 @@ import { roleAtLeast, type Unit } from '../lib/types'
 import { Calendar } from './Calendar'
 import { JoinRequests } from './JoinRequests'
 import { Members } from './Members'
+import { Tank } from './Tank'
 import { Units } from './Units'
 
 /** Signed in and belonging to a unit. */
@@ -12,6 +13,7 @@ export function Home() {
   const { profile, unit, session, signOut } = useAuth()
   const [units, setUnits] = useState<Unit[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [calendarKey, setCalendarKey] = useState(0)
 
   const reloadUnits = useCallback(async () => {
     try {
@@ -48,7 +50,14 @@ export function Home() {
           {!unit && <p className="muted">You have access to every stake, ward, and group.</p>}
         </section>
         {error && <p className="error">{error}</p>}
-        <Calendar units={units} role={profile.role} myUnit={unit} />
+        <Calendar units={units} role={profile.role} myUnit={unit} refreshKey={calendarKey} />
+        <Tank
+          myId={session.user.id}
+          units={units}
+          role={profile.role}
+          myUnit={unit}
+          onScheduled={() => setCalendarKey((k) => k + 1)}
+        />
         {roleAtLeast(profile.role, 'leader') && <JoinRequests myId={session.user.id} units={units} />}
         {profile.role === 'admin' && <Members myId={session.user.id} units={units} />}
         <Units units={units} role={profile.role} onChanged={reloadUnits} />
