@@ -88,3 +88,7 @@ button.cal-day.selected { outline: 2px solid #3b5bdb; }
 }
 .upcoming-day { margin-bottom: 20px; }
 .upcoming-day h3 { font-size: 1rem; margin: 0 0 8px; padding-bottom: 4px; border-bottom: 1px solid #e2e4ea; }
+
+.tabs { display: flex; gap: 4px; background: #e7e9f0; padding: 4px; border-radius: 8px; width: fit-content; }
+.tabs button { background: transparent; color: #1f2430; }
+.tabs button.active { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); font-weight: 600; }

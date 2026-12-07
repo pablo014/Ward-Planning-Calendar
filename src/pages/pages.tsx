@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Navigate } from 'react-router'
+import { Navigate, useSearchParams } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { Calendar } from '../components/Calendar'
 import { JoinRequests } from '../components/JoinRequests'
@@ -18,24 +18,52 @@ export function RequireRole({ min, children }: { min: Role; children: ReactNode 
   return children
 }
 
+/** Calendar page with two views: the month grid and an upcoming list. */
 export function CalendarPage() {
   const { profile, unit } = useAuth()
   const { units, templates, reloadTemplates } = useAppData()
+  const [params, setParams] = useSearchParams()
   if (!profile) return null
-  return (
-    <Calendar
-      units={units}
-      role={profile.role}
-      myUnit={unit}
-      templates={templates}
-      onTemplatesChanged={reloadTemplates}
-    />
-  )
-}
 
-export function UpcomingPage() {
-  const { units } = useAppData()
-  return <Upcoming units={units} />
+  const view = params.get('view') === 'upcoming' ? 'upcoming' : 'month'
+  const tabs = [
+    { id: 'month', label: 'Month' },
+    { id: 'upcoming', label: 'Upcoming' },
+  ] as const
+
+  return (
+    <div className="stack">
+      <div className="tabs" role="tablist" aria-label="Calendar views">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={view === t.id}
+            className={view === t.id ? 'active' : ''}
+            onClick={() => setParams(t.id === 'month' ? {} : { view: t.id }, { replace: true })}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {/* Kept mounted so the month and selected day survive a trip to the list. */}
+      <div role="tabpanel" hidden={view !== 'month'}>
+        <Calendar
+          units={units}
+          role={profile.role}
+          myUnit={unit}
+          templates={templates}
+          onTemplatesChanged={reloadTemplates}
+        />
+      </div>
+      {view === 'upcoming' && (
+        <div role="tabpanel">
+          <Upcoming units={units} />
+        </div>
+      )}
+    </div>
+  )
 }
 
 export function TankPage() {

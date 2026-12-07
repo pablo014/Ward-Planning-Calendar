@@ -12,7 +12,6 @@ import {
   TankPage,
   TemplatesPage,
   UnitsPage,
-  UpcomingPage,
 } from './pages/pages'
 
 function Screens() {
@@ -37,7 +36,6 @@ function Screens() {
       <Routes>
         <Route element={<AppLayout />}>
           <Route index element={<CalendarPage />} />
-          <Route path="upcoming" element={<UpcomingPage />} />
           <Route path="tank" element={<TankPage />} />
           <Route
             path="templates"
