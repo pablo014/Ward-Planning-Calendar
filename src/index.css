@@ -102,3 +102,4 @@ button.cal-day.selected { outline: 2px solid #3b5bdb; }
   .header-brand { flex: 0 0 auto; }
   .header-nav { display: flex; }
 }
+h3.spaced { margin: 24px 0 8px; font-size: 1rem; }

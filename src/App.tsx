@@ -1,11 +1,15 @@
+import { useState } from 'react'
 import { AuthProvider } from './auth/AuthProvider'
 import { useAuth } from './auth/useAuth'
 import { HashRouter, Navigate, Route, Routes } from 'react-router'
 import { Onboarding } from './components/Onboarding'
+import { SetPassword } from './components/SetPassword'
 import { SignIn } from './components/SignIn'
 import { AppLayout } from './layout/AppLayout'
+import { clearNeedsPassword, needsPassword } from './lib/authCallback'
 import {
   CalendarPage,
+  InvitePage,
   MembersPage,
   RequestsPage,
   RequireRole,
@@ -16,9 +20,20 @@ import {
 
 function Screens() {
   const { session, loading, error, unit, profile, signOut } = useAuth()
+  const [choosingPassword, setChoosingPassword] = useState(needsPassword)
 
   if (loading) return <main className="card narrow">Loading…</main>
   if (!session) return <SignIn />
+  if (choosingPassword) {
+    return (
+      <SetPassword
+        onDone={() => {
+          clearNeedsPassword()
+          setChoosingPassword(false)
+        }}
+      />
+    )
+  }
   if (error) {
     return (
       <main className="card narrow">
@@ -50,6 +65,14 @@ function Screens() {
             element={
               <RequireRole min="leader">
                 <RequestsPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="invite"
+            element={
+              <RequireRole min="leader">
+                <InvitePage />
               </RequireRole>
             }
           />

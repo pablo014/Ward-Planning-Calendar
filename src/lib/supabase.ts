@@ -9,4 +9,5 @@ if (!url || !anonKey) {
   )
 }
 
-export const supabase = createClient(url, anonKey)
+// Emailed links are handled in lib/authCallback.ts (the hash router owns the URL hash).
+export const supabase = createClient(url, anonKey, { auth: { detectSessionInUrl: false } })

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { errorMessage } from '../lib/data'
+import { takeAuthError } from '../lib/authCallback'
 import { supabase } from '../lib/supabase'
 
 export function SignIn() {
@@ -8,7 +9,7 @@ export function SignIn() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(takeAuthError)
   const [notice, setNotice] = useState<string | null>(null)
 
   async function onSubmit(e: FormEvent) {

@@ -54,6 +54,13 @@ export async function loadUserData(userId: string): Promise<UserData> {
   if (membershipRes.error) throw membershipRes.error
   if (requestRes.error) throw requestRes.error
 
+  // Someone invited by email who just signed in: put them in the unit they were invited to.
+  if (!membershipRes.data && !requestRes.data) {
+    const { data: claimed, error: claimError } = await supabase.rpc('claim_invitations')
+    if (claimError) throw claimError
+    if (claimed) return loadUserData(userId)
+  }
+
   const scope = membershipRes.data ? scopeOf(membershipRes.data) : null
   let unit: Unit | null = null
   if (scope) {

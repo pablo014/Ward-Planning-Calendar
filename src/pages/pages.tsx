@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Navigate, useSearchParams } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { Calendar } from '../components/Calendar'
+import { Invite } from '../components/Invite'
 import { JoinRequests } from '../components/JoinRequests'
 import { Members } from '../components/Members'
 import { Tank } from '../components/Tank'
@@ -87,6 +88,13 @@ export function RequestsPage() {
   const { units } = useAppData()
   if (!session) return null
   return <JoinRequests myId={session.user.id} units={units} />
+}
+
+export function InvitePage() {
+  const { profile, unit } = useAuth()
+  const { units } = useAppData()
+  if (!profile) return null
+  return <Invite units={units} role={profile.role} myUnit={unit} />
 }
 
 export function MembersPage() {

@@ -15,6 +15,7 @@ export function navItems(role: Role): NavItem[] {
   if (roleAtLeast(role, 'leader')) {
     items.push({ to: '/templates', label: 'Templates', icon: '📋' })
     items.push({ to: '/requests', label: 'Join requests', icon: '📨' })
+    items.push({ to: '/invite', label: 'Invite', icon: '✉️' })
   }
   if (role === 'admin') items.push({ to: '/members', label: 'Members', icon: '👥' })
   items.push({ to: '/units', label: 'Units', icon: '🏛️' })
