@@ -86,7 +86,6 @@ export function TemplateForm({ units, template, draft, onSaved, onCancel }: Prop
 
   return (
     <form onSubmit={onSubmit} className="event-form">
-      <h3>{template ? 'Edit template' : 'New template'}</h3>
       <label>
         Belongs to
         <select value={calendarId} onChange={(e) => setCalendarId(e.target.value)} disabled={!!template}>

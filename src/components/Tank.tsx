@@ -6,6 +6,7 @@ import { loadTank, type TankItem } from '../lib/tank'
 import type { Template } from '../lib/templates'
 import type { Role, Unit } from '../lib/types'
 import { BringList } from './BringList'
+import { Modal } from './Modal'
 import { TemplatePicker } from './TemplatePicker'
 
 interface Props {
@@ -63,7 +64,7 @@ export function Tank({ myId, units, role, myUnit, templates }: Props) {
     <section className="card">
       <div className="cal-head">
         <h2>Event tank</h2>
-        {!mode && viewable.length > 0 && (
+        {viewable.length > 0 && (
           <button type="button" onClick={() => setMode({ type: 'add' })}>
             Add idea
           </button>
@@ -72,20 +73,7 @@ export function Tank({ myId, units, role, myUnit, templates }: Props) {
       <p className="muted">Ideas without a date yet. A leader can schedule one onto the calendar in a click.</p>
       {error && <p className="error">{error}</p>}
 
-      {mode?.type === 'add' || mode?.type === 'edit' ? (
-        <IdeaForm
-          key={mode.type === 'edit' ? mode.item.id : 'new'}
-          units={viewable}
-          allUnits={units}
-          templates={templates}
-          item={mode.type === 'edit' ? mode.item : null}
-          onCancel={() => setMode(null)}
-          onSaved={async () => {
-            setMode(null)
-            await reload()
-          }}
-        />
-      ) : items === null ? (
+      {items === null ? (
         <p>Loading…</p>
       ) : items.length === 0 ? (
         <p className="muted">The tank is empty.</p>
@@ -93,7 +81,6 @@ export function Tank({ myId, units, role, myUnit, templates }: Props) {
         <ul className="list">
           {items.map((i) => {
             const unit = unitOf(i)
-            const scheduling = mode?.type === 'schedule' && mode.item.id === i.id
             return (
               <li key={i.id}>
                 <span>
@@ -102,40 +89,56 @@ export function Tank({ myId, units, role, myUnit, templates }: Props) {
                   {i.location && <span className="muted"> · {i.location}</span>}
                   {i.description && <p className="desc">{i.description}</p>}
                   <BringList text={i.bring_list} />
-                  {scheduling && (
-                    <ScheduleForm
-                      item={i}
-                      onCancel={() => setMode(null)}
-                      onDone={async () => {
-                        setMode(null)
-                        await reload()
-                      }}
-                    />
+                </span>
+                <span className="row">
+                  {canManage(i) && (
+                    <button type="button" onClick={() => setMode({ type: 'schedule', item: i })}>
+                      Schedule
+                    </button>
+                  )}
+                  {(canManage(i) || i.created_by === myId) && (
+                    <>
+                      <button type="button" className="secondary" onClick={() => setMode({ type: 'edit', item: i })}>
+                        Edit
+                      </button>
+                      <button type="button" className="secondary" onClick={() => void remove(i)}>
+                        Remove
+                      </button>
+                    </>
                   )}
                 </span>
-                {!scheduling && (
-                  <span className="row">
-                    {canManage(i) && (
-                      <button type="button" onClick={() => setMode({ type: 'schedule', item: i })}>
-                        Schedule
-                      </button>
-                    )}
-                    {(canManage(i) || i.created_by === myId) && (
-                      <>
-                        <button type="button" className="secondary" onClick={() => setMode({ type: 'edit', item: i })}>
-                          Edit
-                        </button>
-                        <button type="button" className="secondary" onClick={() => void remove(i)}>
-                          Remove
-                        </button>
-                      </>
-                    )}
-                  </span>
-                )}
               </li>
             )
           })}
         </ul>
+      )}
+
+      {(mode?.type === 'add' || mode?.type === 'edit') && (
+        <Modal title={mode.type === 'edit' ? 'Edit idea' : 'New idea'} onClose={() => setMode(null)}>
+          <IdeaForm
+            units={viewable}
+            allUnits={units}
+            templates={templates}
+            item={mode.type === 'edit' ? mode.item : null}
+            onCancel={() => setMode(null)}
+            onSaved={async () => {
+              setMode(null)
+              await reload()
+            }}
+          />
+        </Modal>
+      )}
+      {mode?.type === 'schedule' && (
+        <Modal title={`Schedule: ${mode.item.title}`} onClose={() => setMode(null)}>
+          <ScheduleForm
+            item={mode.item}
+            onCancel={() => setMode(null)}
+            onDone={async () => {
+              setMode(null)
+              await reload()
+            }}
+          />
+        </Modal>
       )}
     </section>
   )
@@ -198,7 +201,6 @@ function IdeaForm({
 
   return (
     <form onSubmit={onSubmit} className="event-form">
-      <h3>{item ? 'Edit idea' : 'New idea'}</h3>
       {!item && (
         <TemplatePicker
           templates={templates}

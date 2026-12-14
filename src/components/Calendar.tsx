@@ -14,6 +14,7 @@ import type { Template } from '../lib/templates'
 import type { Role, Unit } from '../lib/types'
 import { EventDetails } from './EventDetails'
 import { EventForm } from './EventForm'
+import { Modal } from './Modal'
 import { TemplateForm, type TemplateDraft } from './TemplateForm'
 
 interface Props {
@@ -160,39 +161,14 @@ export function Calendar({ units, role, myUnit, templates, onTemplatesChanged }:
       <div className="agenda">
         <div className="cal-head">
           <h3>{new Date(`${selected}T00:00`).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</h3>
-          {editable.length > 0 && !form && !templateDraft && (
+          {editable.length > 0 && (
             <button type="button" onClick={() => setForm({ event: null })}>
               Add event
             </button>
           )}
         </div>
 
-        {templateDraft ? (
-          <TemplateForm
-            units={editable}
-            template={null}
-            draft={templateDraft}
-            onCancel={() => setTemplateDraft(null)}
-            onSaved={async () => {
-              setTemplateDraft(null)
-              await onTemplatesChanged()
-            }}
-          />
-        ) : form ? (
-          <EventForm
-            key={form.event?.id ?? 'new'}
-            units={editable}
-            allUnits={units}
-            templates={templates}
-            event={form.event}
-            defaultDate={selected}
-            onCancel={() => setForm(null)}
-            onSaved={async () => {
-              setForm(null)
-              await reload()
-            }}
-          />
-        ) : dayEvents.length === 0 ? (
+        {dayEvents.length === 0 ? (
           <p className="muted">No events.</p>
         ) : (
           <ul className="list">
@@ -217,6 +193,37 @@ export function Calendar({ units, role, myUnit, templates, onTemplatesChanged }:
           </ul>
         )}
       </div>
+
+      {form && (
+        <Modal title={form.event ? 'Edit event' : 'New event'} onClose={() => setForm(null)}>
+          <EventForm
+            units={editable}
+            allUnits={units}
+            templates={templates}
+            event={form.event}
+            defaultDate={selected}
+            onCancel={() => setForm(null)}
+            onSaved={async () => {
+              setForm(null)
+              await reload()
+            }}
+          />
+        </Modal>
+      )}
+      {templateDraft && (
+        <Modal title="Save as template" onClose={() => setTemplateDraft(null)}>
+          <TemplateForm
+            units={editable}
+            template={null}
+            draft={templateDraft}
+            onCancel={() => setTemplateDraft(null)}
+            onSaved={async () => {
+              setTemplateDraft(null)
+              await onTemplatesChanged()
+            }}
+          />
+        </Modal>
+      )}
     </section>
   )
 }

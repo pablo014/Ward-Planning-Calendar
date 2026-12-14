@@ -92,7 +92,6 @@ export function EventForm({ units, allUnits, templates, event, defaultDate, onSa
 
   return (
     <form onSubmit={onSubmit} className="event-form">
-      <h3>{event ? 'Edit event' : 'New event'}</h3>
       {!event && <TemplatePicker templates={templates} allUnits={allUnits} onPick={applyTemplate} />}
       <label>
         Calendar

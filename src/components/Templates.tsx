@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { hhmm, type Template } from '../lib/templates'
 import type { Role, Unit } from '../lib/types'
 import { BringList } from './BringList'
+import { Modal } from './Modal'
 import { TemplateForm } from './TemplateForm'
 
 interface Props {
@@ -35,7 +36,7 @@ export function Templates({ templates, units, role, myUnit, onChanged }: Props) 
     <section className="card">
       <div className="cal-head">
         <h2>Templates</h2>
-        {!mode && editable.length > 0 && (
+        {editable.length > 0 && (
           <button type="button" onClick={() => setMode({ template: null })}>
             Add template
           </button>
@@ -46,18 +47,7 @@ export function Templates({ templates, units, role, myUnit, onChanged }: Props) 
       </p>
       {error && <p className="error">{error}</p>}
 
-      {mode ? (
-        <TemplateForm
-          key={mode.template?.id ?? 'new'}
-          units={editable}
-          template={mode.template}
-          onCancel={() => setMode(null)}
-          onSaved={async () => {
-            setMode(null)
-            await onChanged()
-          }}
-        />
-      ) : templates.length === 0 ? (
+      {templates.length === 0 ? (
         <p className="muted">No templates yet.</p>
       ) : (
         <ul className="list">
@@ -94,6 +84,19 @@ export function Templates({ templates, units, role, myUnit, onChanged }: Props) 
             )
           })}
         </ul>
+      )}
+      {mode && (
+        <Modal title={mode.template ? 'Edit template' : 'New template'} onClose={() => setMode(null)}>
+          <TemplateForm
+            units={editable}
+            template={mode.template}
+            onCancel={() => setMode(null)}
+            onSaved={async () => {
+              setMode(null)
+              await onChanged()
+            }}
+          />
+        </Modal>
       )}
     </section>
   )
